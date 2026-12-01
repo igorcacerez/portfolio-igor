@@ -42,6 +42,7 @@ CREATE TABLE IF NOT EXISTS slides (
 {
   const cols = db.prepare('PRAGMA table_info(slides)').all().map(c => c.name)
   if (!cols.includes('subject')) db.exec("ALTER TABLE slides ADD COLUMN subject TEXT NOT NULL DEFAULT ''")
+  if (!cols.includes('topic')) db.exec("ALTER TABLE slides ADD COLUMN topic TEXT NOT NULL DEFAULT ''")
   if (!cols.includes('position')) { db.exec('ALTER TABLE slides ADD COLUMN position INTEGER NOT NULL DEFAULT 0'); db.exec('UPDATE slides SET position = id') }
 }
 
@@ -147,7 +148,7 @@ function validate(body, currentId = null) {
   if (other && other.id !== currentId) return `Já existe um slide com o link "${slug}".`
   return null
 }
-const pub = r => r && ({ id: r.id, slug: r.slug, title: r.title, subject: r.subject || '', position: r.position, description: r.description, published: !!r.published, views: r.views, created_at: r.created_at, updated_at: r.updated_at, size: r.size })
+const pub = r => r && ({ id: r.id, slug: r.slug, title: r.title, subject: r.subject || '', topic: r.topic || '', position: r.position, description: r.description, published: !!r.published, views: r.views, created_at: r.created_at, updated_at: r.updated_at, size: r.size })
 
 /* ---------------- API ---------------- */
 async function api(req, res, url) {
@@ -168,7 +169,7 @@ async function api(req, res, url) {
   if (p === '/api/me') return json(req, res, 200, { user: ADMIN_USER })
 
   if (p === '/api/slides' && m === 'GET') {
-    const rows = db.prepare('SELECT id, slug, title, subject, position, description, published, views, created_at, updated_at, length(html) AS size FROM slides ORDER BY subject COLLATE NOCASE, position, id').all()
+    const rows = db.prepare('SELECT id, slug, title, subject, topic, position, description, published, views, created_at, updated_at, length(html) AS size FROM slides ORDER BY subject COLLATE NOCASE, position, id').all()
     return json(req, res, 200, rows.map(pub))
   }
   if (p === '/api/slides' && m === 'POST') {
@@ -176,16 +177,16 @@ async function api(req, res, url) {
     if (!String(b.html || '').trim()) return json(req, res, 400, { error: 'Envie o HTML da apresentação.' })
     const subject = String(b.subject || '').trim()
     const next = db.prepare('SELECT COALESCE(MAX(position), 0) + 1 AS n FROM slides WHERE subject = ?').get(subject).n
-    const r = db.prepare('INSERT INTO slides (slug, title, subject, position, description, html, published) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .run(slugify(b.slug || b.title), String(b.title).trim(), subject, next, String(b.description || ''), String(b.html), b.published === false ? 0 : 1)
+    const r = db.prepare('INSERT INTO slides (slug, title, subject, topic, position, description, html, published) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(slugify(b.slug || b.title), String(b.title).trim(), subject, String(b.topic || '').trim(), next, String(b.description || ''), String(b.html), b.published === false ? 0 : 1)
     const id = Number(r.lastInsertRowid); await saveFiles(id, b.files)
     return json(req, res, 201, pub(db.prepare('SELECT * FROM slides WHERE id = ?').get(id)))
   }
   if (p === '/api/slides/order' && m === 'PUT') {
     const { items } = await readBody(req)
     if (!Array.isArray(items)) return json(req, res, 400, { error: 'Lista inválida.' })
-    const up = db.prepare('UPDATE slides SET subject = ?, position = ? WHERE id = ?')
-    db.exec('BEGIN'); try { for (const it of items) up.run(String(it.subject || '').trim(), Number(it.position) || 0, Number(it.id)); db.exec('COMMIT') } catch (e) { db.exec('ROLLBACK'); throw e }
+    const up = db.prepare('UPDATE slides SET subject = ?, topic = COALESCE(?, topic), position = ? WHERE id = ?')
+    db.exec('BEGIN'); try { for (const it of items) up.run(String(it.subject || '').trim(), it.topic == null ? null : String(it.topic).trim(), Number(it.position) || 0, Number(it.id)); db.exec('COMMIT') } catch (e) { db.exec('ROLLBACK'); throw e }
     return json(req, res, 200, { ok: true })
   }
   const mm = /^\/api\/slides\/(\d+)$/.exec(p)
@@ -198,8 +199,8 @@ async function api(req, res, url) {
       const err = validate(merged, id); if (err) return json(req, res, 400, { error: err })
       const subject = String(b.subject ?? row.subject ?? '').trim()
       const position = subject === row.subject ? row.position : db.prepare('SELECT COALESCE(MAX(position), 0) + 1 AS n FROM slides WHERE subject = ?').get(subject).n
-      db.prepare(`UPDATE slides SET slug = ?, title = ?, subject = ?, position = ?, description = ?, html = ?, published = ?, updated_at = datetime('now') WHERE id = ?`)
-        .run(slugify(merged.slug), String(merged.title).trim(), subject, position, String(b.description ?? row.description),
+      db.prepare(`UPDATE slides SET slug = ?, title = ?, subject = ?, topic = ?, position = ?, description = ?, html = ?, published = ?, updated_at = datetime('now') WHERE id = ?`)
+        .run(slugify(merged.slug), String(merged.title).trim(), subject, String(b.topic ?? row.topic ?? '').trim(), position, String(b.description ?? row.description),
           b.html != null && String(b.html).trim() ? String(b.html) : row.html, b.published == null ? row.published : (b.published ? 1 : 0), id)
       if (b.replaceFiles) await fsp.rm(dirOf(id), { recursive: true, force: true })
       await removeFiles(id, b.removeFiles); await saveFiles(id, b.files)

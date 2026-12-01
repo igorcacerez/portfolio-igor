@@ -176,6 +176,65 @@ dialog.ed { width: min(1000px, calc(100% - 32px)); }
 dialog.ed h3 { font-family: var(--mono); font-size: 16px; margin: 6px 0 14px; }
 dialog.ed textarea { width: 100%; height: 60vh; margin-bottom: 18px; }
 
+/* estilo sala de aula */
+.turmas { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+.turma { border-radius: 16px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); cursor: pointer; display: flex; flex-direction: column; min-height: 290px;
+  transition: transform .35s var(--ease), box-shadow .35s, border-color .3s; animation: up .6s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
+.turma:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -30px rgba(0,0,0,.9); border-color: var(--line2); }
+.banner { position: relative; padding: 20px 22px; min-height: 110px; color: #fff; overflow: hidden;
+  background: radial-gradient(120% 140% at 100% 0%, rgba(255,255,255,.22), transparent 55%), linear-gradient(135deg, var(--c), color-mix(in oklab, var(--c) 62%, #000)); }
+.banner::after { content: ""; position: absolute; right: -30px; bottom: -50px; width: 170px; height: 170px; border-radius: 50%; border: 22px solid rgba(255,255,255,.12); }
+.banner h3 { margin: 0; font-size: 23px; letter-spacing: -.02em; line-height: 1.15; position: relative; z-index: 1; }
+.banner span { position: relative; z-index: 1; font-size: 13.5px; opacity: .88; }
+.turma .av { width: 64px; height: 64px; border-radius: 50%; margin: -32px 22px 0 auto; position: relative; z-index: 2; display: grid; place-items: center; background: var(--surface);
+  border: 3px solid var(--surface); color: var(--c); box-shadow: 0 0 0 1px var(--line); }
+.turma .av svg { width: 26px; height: 26px; }
+.turma ul { list-style: none; margin: 0; padding: 4px 22px 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.turma li { display: flex; gap: 10px; align-items: center; font-size: 14px; color: var(--muted); overflow: hidden; }
+.turma li i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.turma li b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.turma footer { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px 12px 22px; border-top: 1px solid var(--line); }
+.turma.nova { border-style: dashed; background: transparent; display: grid; place-items: center; text-align: center; color: var(--muted); }
+.turma.nova .av { margin: 0 auto 12px; color: var(--accent); }
+.mtopo { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.mbanner { position: relative; border-radius: 22px; padding: 34px 36px; min-height: 220px; display: flex; flex-direction: column; justify-content: flex-end; animation: up .6s var(--ease) both; }
+.mbanner h2 { margin: 6px 0 4px; font-size: clamp(34px, 5vw, 56px); line-height: 1; letter-spacing: -.035em; position: relative; z-index: 1; }
+.mbanner .mono { color: rgba(255,255,255,.8); position: relative; z-index: 1; }
+.mbanner .btn { position: absolute; top: 20px; right: 20px; z-index: 2; color: #fff; border-color: rgba(255,255,255,.45); background: rgba(0,0,0,.15); }
+.mcorpo { display: grid; grid-template-columns: 230px 1fr; gap: 28px; margin-top: 28px; align-items: start; }
+@media (max-width: 860px) { .mcorpo { grid-template-columns: 1fr; } .mlado { display: none; } }
+.mlado { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 4px; }
+.mlado .btn { margin-bottom: 14px; }
+.mlado a { padding: 10px 14px; border-radius: 0 999px 999px 0; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14.5px; border-left: 3px solid transparent; }
+.mlado a:hover { background: rgba(255,255,255,.04); color: var(--text); border-left-color: var(--c); }
+.topico { margin-bottom: 34px; scroll-margin-top: 100px; }
+.tcab { display: flex; align-items: center; gap: 10px; padding-bottom: 10px; margin-bottom: 8px; border-bottom: 2px solid var(--c); }
+.tcab h3 { margin: 0; font-size: 22px; letter-spacing: -.02em; color: var(--c); flex: 1; }
+.tcab h3.sem { color: var(--muted); }
+.tcab .btn { opacity: .6; }
+.tcab:hover .btn { opacity: 1; }
+.linhas { display: flex; flex-direction: column; gap: 6px; min-height: 40px; border-radius: 14px; }
+.linhas.alvo { outline: 1px dashed var(--line2); outline-offset: 4px; }
+.linha { display: flex; align-items: center; gap: 14px; padding: 10px 12px; border-radius: 14px; border: 1px solid transparent; background: rgba(255,255,255,.02);
+  transition: background .2s, border-color .2s; animation: up .5s var(--ease) both; animation-delay: calc(var(--i) * 40ms); }
+.linha:hover { background: rgba(255,255,255,.045); border-color: var(--line); }
+.linha[draggable="true"] { cursor: grab; }
+.linha.arrastando { opacity: .3; }
+.linha .alca { color: var(--faint); font-size: 18px; letter-spacing: -3px; width: 14px; user-select: none; }
+.linha .ic { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--c); color: #fff; flex: none; }
+.linha .lt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.linha .lt b { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.linha .lt small { color: var(--faint); font-size: 13px; }
+.linha .lt small .off { color: var(--danger); font-weight: 700; }
+.linha .lt small .mat { color: var(--c); font-weight: 700; }
+.linha .thumb { width: 128px; flex: none; border-radius: 8px; border: 1px solid var(--line); }
+@media (max-width: 640px) { .linha .thumb, .linha .alca { display: none; } }
+.linha .acts { opacity: .55; transition: opacity .2s; }
+.linha:hover .acts { opacity: 1; }
+.vaga.lin { min-height: 64px; border-radius: 14px; }
+.hero.mini h2, .hero.mini > div:first-child { display: none; }
+.hero.mini { justify-content: flex-end; margin-bottom: 20px; }
+
 /* toast + confirm */
 .toast { position: fixed; left: 50%; bottom: 28px; translate: -50% 0; z-index: 60; padding: 14px 20px; border-radius: 14px; background: var(--text); color: var(--bg); font-weight: 700;
   box-shadow: 0 20px 50px -10px rgba(0,0,0,.6); display: flex; gap: 10px; align-items: center; animation: toast .5s var(--ease) both; }
@@ -203,6 +262,8 @@ dialog .acts { justify-content: flex-end; gap: 10px; }
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
   <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 17l-5-5 5-5M5 12h11"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5M8 7h7"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
 </svg>
 
@@ -228,14 +289,14 @@ dialog .acts { justify-content: flex-end; gap: 10px; }
   </header>
   <main class="wrap">
     <div class="hero">
-      <div><span class="mono">// painel do professor</span><h2>Seus <em>slides</em>,<br>prontos pra turma.</h2></div>
+      <div><span class="mono">// painel do professor</span><h2>Suas <em>matérias</em>,<br>organizadas.</h2></div>
       <div class="tools">
-        <label class="search"><svg class="i"><use href="#i-search"/></svg><input class="input" id="q" placeholder="Buscar slide…"></label>
-        <button class="btn pri" id="bNovo"><svg class="i"><use href="#i-plus"/></svg>Novo slide</button>
+        <label class="search"><svg class="i"><use href="#i-search"/></svg><input class="input" id="q" placeholder="Buscar material…"></label>
+        <button class="btn pri" id="bNovo"><svg class="i"><use href="#i-plus"/></svg>Novo material</button>
       </div>
     </div>
     <div class="stats" id="stats"></div>
-    <p class="dica-ordem">Arraste os cards para mudar a ordem ou mover entre matérias.</p>
+
     <div class="grid" id="grid"></div>
   </main>
 </div>
@@ -249,7 +310,8 @@ dialog .acts { justify-content: flex-end; gap: 10px; }
   <form id="fSlide" novalidate>
     <div class="field"><label for="title">Título</label><input class="input" id="title" placeholder="Ex.: Aula 03 — Laços de repetição" required></div>
     <div class="field"><label for="slug">Link</label><div class="prefix"><span>/slide/</span><input class="input" id="slug" placeholder="aula-03-lacos"></div><small>Gerado a partir do título. Só letras, números e hífen.</small></div>
-    <div class="field"><label for="subject">Matéria</label><input class="input" id="subject" list="mats" placeholder="Ex.: Programação Web" autocomplete="off"><datalist id="mats"></datalist><small>Os slides ficam agrupados por matéria no painel. Vazio = "Sem matéria".</small></div>
+    <div class="field"><label for="subject">Matéria</label><input class="input" id="subject" list="mats" placeholder="Ex.: Programação Web" autocomplete="off"><datalist id="mats"></datalist><small>Funciona como a turma do Classroom. Vazio = "Sem matéria".</small></div>
+    <div class="field"><label for="topic">Tópico <small style="font-weight:500">(opcional)</small></label><input class="input" id="topic" list="tops" placeholder="Ex.: Unidade 1 — Fundamentos" autocomplete="off"><datalist id="tops"></datalist><small>Agrupa os materiais dentro da matéria, como os tópicos do Classroom.</small></div>
     <div class="field"><label for="desc">Descrição <small style="font-weight:500">(opcional)</small></label><textarea class="input" id="desc" rows="2" placeholder="Para qual turma / o que tem nesse material"></textarea></div>
     <label class="switch"><input type="checkbox" id="pub" checked><i></i>Disponível para os alunos</label>
 
@@ -324,87 +386,124 @@ async function inicia() {
 
 /* ---------- lista ---------- */
 async function carrega() { slides = await call('/api/slides'); render() }
-function card(s, i, n, arrasta) {
+const CORES = ['#1e8e3e', '#1967d2', '#e37400', '#9334e6', '#d01884', '#129eaf', '#c5221f', '#7b5e00']
+const cor = k => { if (!k) return '#6b7280'; let h = 0; for (const c of k) h = (h * 31 + c.charCodeAt(0)) >>> 0; return CORES[h % CORES.length] }
+let vista = null
+const lerHash = () => { const m = /^#\/m\/(.*)$/.exec(location.hash); vista = m ? decodeURIComponent(m[1]) : null }
+addEventListener('hashchange', () => { render(); scrollTo(0, 0) })
+window.irMateria = k => { location.hash = '#/m/' + encodeURIComponent(k) }
+window.novaMateria = () => { const n = prompt('Nome da nova matéria:'); if (n && n.trim()) abre(null, { subject: n.trim() }) }
+const ICO = '<svg class="i"><use href="#i-deck"/></svg>'
+
+function linha(s, n, arrasta, comMateria) {
   return `
-    <article class="card" style="--i:${n}" data-id="${s.id}" ${arrasta ? 'draggable="true"' : ''}>
-      <div class="thumb"><div class="ph">${esc(s.title.slice(0, 2).toUpperCase())}</div>
-        <iframe loading="lazy" tabindex="-1" data-src="/slide/${s.slug}/" title=""></iframe>
-        <a href="/slide/${s.slug}/" target="_blank" aria-label="Abrir ${esc(s.title)}" draggable="false"></a>
-        <span class="badge ${s.published ? '' : 'off'}">${s.published ? 'publicado' : 'oculto'}</span>
-        <span class="ordem" title="Ordem na matéria">${i + 1}</span></div>
-      <div class="body">
-        <h3>${esc(s.title)}</h3>
-        ${s.description ? `<p class="desc">${esc(s.description)}</p>` : ''}
-        <div class="link"><span>${origin.replace(/^https?:\/\//, '')}/slide/${s.slug}</span><button title="Copiar link" onclick="copia('${s.slug}')"><svg class="i"><use href="#i-copy"/></svg></button></div>
-        <div class="meta"><span class="mono">${dataBr(s.updated_at)} · ${s.views} views</span>
-          <div class="acts">
-            <a class="btn ico sm" href="/slide/${s.slug}/" target="_blank" title="Abrir" draggable="false"><svg class="i"><use href="#i-open"/></svg></a>
-            <button class="btn ico sm" title="Editar" onclick="abre(${s.id})"><svg class="i"><use href="#i-edit"/></svg></button>
-            <button class="btn ico sm danger" title="Excluir" onclick="exclui(${s.id})"><svg class="i"><use href="#i-trash"/></svg></button>
-          </div></div>
+    <div class="linha" style="--i:${n}; --c:${cor(s.subject)}" data-id="${s.id}" ${arrasta ? 'draggable="true"' : ''}>
+      ${arrasta ? '<span class="alca" title="Arraste para reordenar">⋮⋮</span>' : ''}
+      <div class="ic">${ICO}</div>
+      <div class="lt"><b>${esc(s.title)}</b><small>${comMateria ? `<span class="mat">${esc(s.subject || 'Sem matéria')}</span> · ` : ''}Atualizado em ${dataBr(s.updated_at)} · ${s.views} views${s.published ? '' : ' · <span class="off">oculto</span>'}</small></div>
+      <div class="thumb"><iframe loading="lazy" tabindex="-1" data-src="/slide/${s.slug}/" title=""></iframe><a href="/slide/${s.slug}/" target="_blank" draggable="false" aria-label="Abrir"></a></div>
+      <div class="acts">
+        <button class="btn ico sm" title="Copiar link" onclick="copia('${s.slug}')"><svg class="i"><use href="#i-copy"/></svg></button>
+        <a class="btn ico sm" href="/slide/${s.slug}/" target="_blank" title="Abrir" draggable="false"><svg class="i"><use href="#i-open"/></svg></a>
+        <button class="btn ico sm" title="Editar" onclick="abre(${s.id})"><svg class="i"><use href="#i-edit"/></svg></button>
+        <button class="btn ico sm danger" title="Excluir" onclick="exclui(${s.id})"><svg class="i"><use href="#i-trash"/></svg></button>
       </div>
-    </article>`
+    </div>`
 }
 
 /* ---------- ordem (arrastar e soltar) ---------- */
 let vaga = null
 function ligaArrasto() {
-  $$('.card[draggable]').forEach(c => {
+  $$('.linha[draggable]').forEach(c => {
     c.ondragstart = e => { arrastaId = +c.dataset.id; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', c.dataset.id); setTimeout(() => c.classList.add('arrastando'), 0) }
-    c.ondragend = () => { c.classList.remove('arrastando'); vaga?.remove(); vaga = null; arrastaId = null; $$('.grid.alvo').forEach(g => g.classList.remove('alvo')) }
+    c.ondragend = () => { c.classList.remove('arrastando'); vaga?.remove(); vaga = null; arrastaId = null; $$('.linhas.alvo').forEach(g => g.classList.remove('alvo')) }
   })
-  $$('.grupo .grid').forEach(g => {
+  $$('.linhas').forEach(g => {
     g.ondragover = e => {
       if (arrastaId == null) return
-      e.preventDefault(); $$('.grid.alvo').forEach(x => x !== g && x.classList.remove('alvo')); g.classList.add('alvo')
-      if (!vaga) { vaga = document.createElement('div'); vaga.className = 'vaga' }
-      const cards = [...g.querySelectorAll('.card:not(.arrastando)')]
-      const antes = cards.find(c => { const r = c.getBoundingClientRect(); return e.clientY < r.bottom && (e.clientY < r.top || e.clientX < r.left + r.width / 2) })
+      e.preventDefault(); $$('.linhas.alvo').forEach(x => x !== g && x.classList.remove('alvo')); g.classList.add('alvo')
+      if (!vaga) { vaga = document.createElement('div'); vaga.className = 'vaga lin' }
+      const antes = [...g.querySelectorAll('.linha:not(.arrastando)')].find(c => { const r = c.getBoundingClientRect(); return e.clientY < r.top + r.height / 2 })
       if (antes) { if (vaga.nextSibling !== antes) g.insertBefore(vaga, antes) } else if (g.lastElementChild !== vaga) g.append(vaga)
     }
     g.ondrop = async e => {
       e.preventDefault(); if (arrastaId == null || !vaga) return
-      const c = $(`.card[data-id="${arrastaId}"]`); vaga.replaceWith(c); vaga = null
+      vaga.replaceWith($(`.linha[data-id="${arrastaId}"]`)); vaga = null
       await salvaOrdem()
     }
   })
 }
-async function salvaOrdem(renomeio) {
-  const items = []
-  $$('.grupo').forEach(gr => [...gr.querySelectorAll('.card')].forEach((c, i) => items.push({ id: +c.dataset.id, subject: renomeio?.de === gr.dataset.sub ? renomeio.para : gr.dataset.sub, position: i + 1 })))
-  try { await call('/api/slides/order', { method: 'PUT', body: { items } }); toast(renomeio ? 'Matéria renomeada' : 'Ordem salva') } catch (e) { toast(e.message, 1) }
-  carrega()
+async function salvaOrdem(muda = {}, msg = 'Ordem salva') {
+  const items = []; let pos = 0
+  $$('.topico').forEach(t => [...t.querySelectorAll('.linha')].forEach(c => {
+    const top = t.dataset.top
+    items.push({ id: +c.dataset.id, subject: muda.materia ?? vista, topic: muda.topDe === top ? muda.topPara : top, position: ++pos })
+  }))
+  try { await call('/api/slides/order', { method: 'PUT', body: { items } }); toast(msg) } catch (e) { toast(e.message, 1) }
+  if (muda.materia != null && muda.materia !== vista) { slides = await call('/api/slides'); irMateria(muda.materia) } else carrega()
 }
-window.renomeia = btn => {
-  const de = btn.closest('.grupo').dataset.sub, para = prompt('Novo nome da matéria:', de)
-  if (para == null || !para.trim() || para.trim() === de) return
-  salvaOrdem({ de, para: para.trim() })
+window.renomeiaMateria = () => {
+  const para = prompt('Novo nome da matéria:', vista); if (para == null || !para.trim() || para.trim() === vista) return
+  salvaOrdem({ materia: para.trim() }, 'Matéria renomeada')
 }
+window.renomeiaTopico = btn => {
+  const de = btn.closest('.topico').dataset.top, para = prompt('Nome do tópico:', de); if (para == null || para.trim() === de) return
+  salvaOrdem({ topDe: de, topPara: para.trim() }, 'Tópico atualizado')
+}
+window.novoTopico = () => { const n = prompt('Nome do novo tópico:'); if (n && n.trim()) abre(null, { subject: vista, topic: n.trim() }) }
 
 function render() {
+  lerHash()
+  $('#mats').innerHTML = [...new Set(slides.map(s => s.subject).filter(Boolean))].map(m => `<option value="${esc(m)}">`).join('')
   const q = slugify($('#q').value)
-  const lista = slides.filter(s => !q || slugify(s.title + ' ' + s.slug + ' ' + s.description).includes(q))
   const views = slides.reduce((a, s) => a + s.views, 0)
-  $('#stats').innerHTML = `<div class="stat"><span class="mono">slides</span><b>${slides.length}</b></div><div class="stat"><span class="mono">publicados</span><b>${slides.filter(s => s.published).length}</b></div><div class="stat"><span class="mono">visualizações</span><b>${views.toLocaleString('pt-BR')}</b></div>`
+  const materias = [...new Set(slides.map(s => s.subject || ''))].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'pt-BR'))
+  const naHome = vista == null || q
+  $('.hero').classList.toggle('mini', !naHome)
+  $('#stats').hidden = !naHome
+  $('#stats').innerHTML = `<div class="stat"><span class="mono">matérias</span><b>${materias.filter(Boolean).length}</b></div><div class="stat"><span class="mono">materiais</span><b>${slides.length}</b></div><div class="stat"><span class="mono">publicados</span><b>${slides.filter(s => s.published).length}</b></div><div class="stat"><span class="mono">visualizações</span><b>${views.toLocaleString('pt-BR')}</b></div>`
+  const G = $('#grid'); G.className = ''
   if (!slides.length) {
-    $('#grid').style.display = 'block'
-    $('#grid').innerHTML = `<div class="empty"><div class="logo"><svg class="i"><use href="#i-deck"/></svg></div><h3>Nenhum slide ainda</h3><p>Cadastre sua primeira apresentação e compartilhe o link com a turma.</p><button class="btn pri" onclick="abre()"><svg class="i"><use href="#i-plus"/></svg>Novo slide</button></div>`
+    G.innerHTML = `<div class="empty"><div class="logo"><svg class="i"><use href="#i-deck"/></svg></div><h3>Nenhum material ainda</h3><p>Crie sua primeira matéria e cadastre uma apresentação.</p><button class="btn pri" onclick="novaMateria()"><svg class="i"><use href="#i-plus"/></svg>Nova matéria</button></div>`
     return
   }
-  $('#grid').style.display = ''
-  const grupos = new Map()
-  for (const x of lista) { const k = x.subject || ''; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x) }
-  const chaves = [...grupos.keys()].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, 'pt-BR'))
-  const arrasta = !q
-  let n = 0
-  $('#grid').innerHTML = chaves.map(k => `
-    <section class="grupo" data-sub="${esc(k)}">
-      <div class="gcab"><h3 class="${k ? '' : 'sem'}">${esc(k || 'Sem matéria')}</h3><span class="mono">${grupos.get(k).length} slide(s)</span>
-        ${k ? `<button class="btn sm" onclick="renomeia(this)"><svg class="i"><use href="#i-edit"/></svg>Renomear</button>` : ''}</div>
-      <div class="grid" data-sub="${esc(k)}">${grupos.get(k).map((s, i) => card(s, i, n++, arrasta)).join('')}</div>
-    </section>`).join('') || '<p class="mono">nada encontrado.</p>'
-  if (arrasta) ligaArrasto()
-  $('#mats').innerHTML = [...new Set(slides.map(s => s.subject).filter(Boolean))].map(m => `<option value="${esc(m)}">`).join('')
+  if (q) {
+    const lista = slides.filter(s => slugify(s.title + ' ' + s.slug + ' ' + s.description + ' ' + s.subject + ' ' + s.topic).includes(q))
+    G.innerHTML = `<div class="linhas">${lista.map((s, n) => linha(s, n, false, true)).join('') || '<p class="mono">nada encontrado.</p>'}</div>`
+  } else if (vista == null) {
+    G.innerHTML = `<div class="turmas">${materias.map((k, n) => {
+      const its = slides.filter(s => (s.subject || '') === k), v = its.reduce((a, s) => a + s.views, 0)
+      return `<article class="turma" style="--i:${n}; --c:${cor(k)}" onclick="irMateria(${esc(JSON.stringify(k))})">
+        <div class="banner"><h3>${esc(k || 'Sem matéria')}</h3><span>${its.length} material(is)${[...new Set(its.map(s => s.topic).filter(Boolean))].length ? ' · ' + [...new Set(its.map(s => s.topic).filter(Boolean))].length + ' tópico(s)' : ''}</span></div>
+        <div class="av"><svg class="i"><use href="#i-book"/></svg></div>
+        <ul>${its.slice(0, 3).map(s => `<li><i></i><b>${esc(s.title)}</b></li>`).join('')}${its.length > 3 ? `<li style="padding-left:18px">+ ${its.length - 3} outro(s)</li>` : ''}</ul>
+        <footer><span class="mono" style="font-size:11px">${v} views</span><span class="btn ico sm" title="Abrir matéria"><svg class="i" style="rotate:180deg"><use href="#i-back"/></svg></span></footer>
+      </article>`
+    }).join('')}<article class="turma nova" style="--i:${materias.length}" onclick="novaMateria()"><div><div class="av"><svg class="i"><use href="#i-plus"/></svg></div><b>Nova matéria</b></div></article></div>`
+  } else {
+    const its = slides.filter(s => (s.subject || '') === vista)
+    if (!its.length) { location.hash = ''; return }
+    const tops = [...new Set(its.map(s => s.topic || ''))].sort((a, b) => (a !== '') - (b !== ''))
+    $('#tops').innerHTML = tops.filter(Boolean).map(t => `<option value="${esc(t)}">`).join('')
+    let n = 0
+    G.innerHTML = `
+      <div class="mtopo"><button class="btn sm" onclick="location.hash=''"><svg class="i"><use href="#i-back"/></svg>Matérias</button></div>
+      <div class="mbanner banner" style="--c:${cor(vista)}"><span class="mono">matéria</span><h2>${esc(vista || 'Sem matéria')}</h2><span>${its.length} material(is) · ${its.reduce((a, s) => a + s.views, 0)} views</span>
+        ${vista ? `<button class="btn sm" onclick="renomeiaMateria()"><svg class="i"><use href="#i-edit"/></svg>Renomear</button>` : ''}</div>
+      <div class="mcorpo" style="--c:${cor(vista)}">
+        <aside class="mlado"><button class="btn pri" onclick="abre(null, { subject: vista })"><svg class="i"><use href="#i-plus"/></svg>Criar material</button>
+          <button class="btn sm" onclick="novoTopico()" style="margin-bottom:18px">+ Tópico</button>
+          ${tops.map(t => `<a href="javascript:void 0" onclick="document.getElementById('top-${slugify(t) || 'sem'}').scrollIntoView({behavior:'smooth'})">${esc(t || 'Sem tópico')}</a>`).join('')}</aside>
+        <div>${tops.map(t => `
+          <section class="topico" id="top-${slugify(t) || 'sem'}" data-top="${esc(t)}">
+            <div class="tcab"><h3 class="${t ? '' : 'sem'}">${esc(t || 'Sem tópico')}</h3><button class="btn sm" onclick="renomeiaTopico(this)"><svg class="i"><use href="#i-edit"/></svg>${t ? 'Renomear' : 'Dar nome'}</button></div>
+            <div class="linhas">${its.filter(s => (s.topic || '') === t).map(s => linha(s, n++, true)).join('')}</div>
+          </section>`).join('')}
+          <p class="mono" style="font-size:11px;color:var(--faint)">arraste pela alça ⋮⋮ para reordenar ou mover entre tópicos</p>
+        </div>
+      </div>`
+    ligaArrasto()
+  }
   miniaturas()
 }
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const f = e.target; f.src = f.dataset.src; f.onload = () => f.classList.add('ok'); io.unobserve(f) } }), { rootMargin: '200px' })
@@ -423,14 +522,15 @@ window.exclui = id => {
 }
 
 /* ---------- editor ---------- */
-window.abre = async id => {
+window.abre = async (id, pre = {}) => {
   editing = id || null; editSlug = ''; docTxt = null; txtSujo = false; novos = []; removidos = new Set(); existentes = []; slugManual = !!id
   $('#fSlide').reset(); $('#html').value = ''; $('#sErr').textContent = ''; $('#pub').checked = true
   $('#dTag').textContent = id ? 'editar material' : 'novo material'; $('#dTit').textContent = id ? 'Editar slide' : 'Cadastrar slide'
   aba('arq')
+  $('#subject').value = pre.subject ?? (id ? '' : vista || ''); $('#topic').value = pre.topic || ''
   if (id) {
     const s = await call('/api/slides/' + id)
-    $('#title').value = s.title; $('#slug').value = s.slug; $('#subject').value = s.subject; editSlug = s.slug; $('#desc').value = s.description; $('#pub').checked = s.published; $('#html').value = s.html
+    $('#title').value = s.title; $('#slug').value = s.slug; $('#subject').value = s.subject; $('#topic').value = s.topic; editSlug = s.slug; $('#desc').value = s.description; $('#pub').checked = s.published; $('#html').value = s.html
     existentes = s.files; carimbo = Date.now()
   }
   arquivos()
@@ -441,6 +541,7 @@ function fecha() { $('#veil').classList.remove('on'); $('#drawer').classList.rem
 $('#bFechar').onclick = $('#bCancelar').onclick = $('#veil').onclick = fecha
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('#drawer').classList.contains('on')) fecha() })
 $('#bNovo').onclick = () => abre()
+$('#subject').oninput = () => { $('#tops').innerHTML = [...new Set(slides.filter(s => s.subject === $('#subject').value.trim()).map(s => s.topic).filter(Boolean))].map(t => `<option value="${esc(t)}">`).join('') }
 $('#title').oninput = () => { if (!slugManual) $('#slug').value = slugify($('#title').value) }
 $('#slug').oninput = () => { slugManual = true }
 $('#slug').onblur = () => { $('#slug').value = slugify($('#slug').value) }
@@ -576,7 +677,7 @@ $('#bSalvar').onclick = async () => {
   b.disabled = true; b.innerHTML = '<span class="spin"></span>Salvando…'
   try {
     const files = await Promise.all(novos.map(async f => ({ path: f.path, data: await lerB64(f.file) })))
-    const body = { title: $('#title').value, slug: $('#slug').value || $('#title').value, description: $('#desc').value, subject: $('#subject').value, published: $('#pub').checked, html: $('#html').value, files, removeFiles: [...removidos] }
+    const body = { title: $('#title').value, slug: $('#slug').value || $('#title').value, description: $('#desc').value, subject: $('#subject').value, topic: $('#topic').value, published: $('#pub').checked, html: $('#html').value, files, removeFiles: [...removidos] }
     const s = await call(editing ? '/api/slides/' + editing : '/api/slides', { method: editing ? 'PUT' : 'POST', body })
     fecha(); toast(editing ? 'Slide atualizado!' : 'Slide publicado! Link copiado.')
     if (!editing) navigator.clipboard?.writeText(`${origin}/slide/${s.slug}`).catch(() => {})

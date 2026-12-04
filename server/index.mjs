@@ -100,6 +100,10 @@ function checkPassword(pass) {
   return crypto.timingSafeEqual(got, Buffer.from(hash, 'hex'))
 }
 const sign = v => crypto.createHmac('sha256', SECRET).update(v).digest('base64url')
+// link de página única: só abre aquele slide, mesmo com o material oculto
+const DECK_V = 3
+const shareTok = (slug, id) => sign(`unica:${slug}:${id}`).slice(0, 16)
+const comDeck = html => html.replace(/(\/deck\/deck\.(?:js|css))\?v=\d+/g, `$1?v=${DECK_V}`)
 function makeToken() { const exp = Date.now() + 1000 * 60 * 60 * 24 * 14; const v = `${ADMIN_USER}.${exp}`; return `${v}.${sign(v)}` }
 function authed(req) {
   const m = /(?:^|;\s*)mat_sess=([^;]+)/.exec(req.headers.cookie || ''); if (!m) return false
@@ -167,6 +171,11 @@ async function api(req, res, url) {
   if (p === '/api/logout' && m === 'POST') return json(req, res, 200, { ok: true }, { 'Set-Cookie': 'mat_sess=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0' })
   if (!authed(req)) return json(req, res, 401, { error: 'Faça login.' })
   if (p === '/api/me') return json(req, res, 200, { user: ADMIN_USER })
+  if (p === '/api/slides/share' && m === 'POST') {
+    const b = await readBody(req), slug = String(b.slug || ''), id = String(b.id || '')
+    if (!/^[a-z0-9-]+$/.test(slug) || !/^[A-Za-z0-9_-]+$/.test(id) || !db.prepare('SELECT 1 FROM slides WHERE slug = ?').get(slug)) return json(req, res, 400, { error: 'Slide inválido.' })
+    return json(req, res, 200, { url: `/slide/${slug}/p/${id}.${shareTok(slug, id)}/` })
+  }
 
   if (p === '/api/slides' && m === 'GET') {
     const rows = db.prepare('SELECT id, slug, title, subject, topic, position, description, published, views, created_at, updated_at, length(html) AS size FROM slides ORDER BY subject COLLATE NOCASE, position, id').all()
@@ -241,11 +250,23 @@ async function handle(req, res) {
   const sm = /^\/slide\/([a-z0-9-]+)(\/.*)?$/.exec(p)
   if (sm) {
     const row = db.prepare('SELECT id, html, published FROM slides WHERE slug = ?').get(sm[1])
-    if (!row || (!row.published && !authed(req))) return send(req, res, 404, notFound(), { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE })
+    const nf = () => send(req, res, 404, notFound(), { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE })
+    if (!row) return nf()
+    const um = /^\/p\/([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]{16})\/?$/.exec(sm[2] || '')
+    if (um) {
+      const [, id, tok] = um, ok = tok.length === 16 && crypto.timingSafeEqual(Buffer.from(tok), Buffer.from(shareTok(sm[1], id)))
+      if (!ok || !row.html.includes(`id="${id}"`)) return nf()
+      const html = comDeck(row.html).replace(/<head>/i, `<head><base href="/slide/${sm[1]}/">`).replace(/<script src="\/deck\/deck\.js/, `<script>window.DECK_UNICA=${JSON.stringify(id)}</script><script src="/deck/deck.js`)
+      return send(req, res, 200, html, { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE, 'X-Frame-Options': 'SAMEORIGIN' })
+    }
+    const isHtml = !sm[2] || sm[2] === '/' || sm[2] === '/index.html'
+    if (isHtml && !row.published && !authed(req)) return nf()
     if (!sm[2]) { res.writeHead(301, { Location: `/slide/${sm[1]}/${url.search}`, ...PRIVATE }); return res.end() }
     if (sm[2] === '/' || sm[2] === '/index.html') {
-      if (!authed(req)) db.prepare('UPDATE slides SET views = views + 1 WHERE id = ?').run(row.id)
-      return send(req, res, 200, row.html, { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE, 'X-Frame-Options': 'SAMEORIGIN' })
+      const adm = authed(req)
+      if (!adm) db.prepare('UPDATE slides SET views = views + 1 WHERE id = ?').run(row.id)
+      const html = adm ? comDeck(row.html).replace(/<script src="\/deck\/deck\.js/, '<script>window.DECK_ADMIN=1</script><script src="/deck/deck.js') : comDeck(row.html)
+      return send(req, res, 200, html, { 'Content-Type': 'text/html; charset=utf-8', ...PRIVATE, 'X-Frame-Options': 'SAMEORIGIN' })
     }
     const full = safeJoin(dirOf(row.id), sm[2])
     if (full && await serveFile(req, res, full, { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'public, max-age=120' })) return

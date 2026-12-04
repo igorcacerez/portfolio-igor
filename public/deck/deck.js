@@ -21,7 +21,8 @@
   if (!stage) { stage = document.createElement("div"); stage.id = "stage"; $$(".slide").forEach(s => stage.append(s)); body.prepend(stage); }
   stage.classList.add("stage"); stage.style.width = W + "px"; stage.style.height = H + "px";
   const deck = document.createElement("main"); deck.id = "deck"; stage.before(deck); deck.append(stage);
-  const slides = $$(".slide", stage);
+  const slides = $$(".slide", stage), UNICA = window.DECK_UNICA || null;
+  if (UNICA) body.classList.add("unica");
   slides.forEach((s, n) => { if (!s.id) s.id = "s" + (n + 1); s.hidden = n !== 0; });
 
   const titulo = body.dataset.titulo || document.title;
@@ -35,7 +36,7 @@
     <div class="laser" id="laser" hidden></div>
     <nav class="ctrl" id="ctrl" aria-label="Controles">
       <button id="bAnt" title="Anterior (←)">‹</button><span id="cont">1 / 1</span><button id="bProx" title="Próximo (→)">›</button>
-      <i></i><button id="bGeral" title="Visão geral (O)">▦</button><button id="bLaser" title="Laser (L)">●</button><button id="bTela" title="Tela cheia (F)">⛶</button>
+      <i></i><button id="bGeral" title="Visão geral (O)">▦</button><button id="bLaser" title="Laser (L)">●</button><button id="bTela" title="Tela cheia (F)">⛶</button>${window.DECK_ADMIN ? '<button id="bLink" title="Copiar link só desta página para os alunos">⧉</button>' : ''}
     </nav>
     <div class="aviso" id="aviso">→ avançar · O visão geral · F tela cheia · L laser</div>`);
 
@@ -99,7 +100,7 @@
 
   /* ---------- navegação ---------- */
   let i = 0, passo = 0, geral = false, ocupado = false;
-  const total = slides.length, pad = n => String(n).padStart(2, "0");
+  let total = slides.length; const pad = n => String(n).padStart(2, "0");
   const maxPasso = s => Math.max(0, ...$$("[data-s]", s).map(e => +e.dataset.s));
   $("#hudT").textContent = pad(total);
 
@@ -124,7 +125,7 @@
     ganchos[slides[i].id]?.sai?.(slides[i]);
     slides[i].hidden = true; i = n; passo = p; slides[i].hidden = false;
     entra(slides[i]); aplica();
-    try { history.replaceState(null, "", "#" + slides[i].id); } catch (e) {}
+    if (!UNICA) try { history.replaceState(null, "", "#" + slides[i].id); } catch (e) {}
   }
   /* transição direta: o slide novo desliza/esmaece para dentro (sem tela intermediária) */
   function ir(n, p = 0) {
@@ -158,7 +159,7 @@
     requestAnimationFrame(() => (alvo.style.transform = "none"));
     setTimeout(() => { stage.classList.remove("saindo"); alvo.style.transform = ""; }, 720);
     i = n; passo = 0; entra(alvo); aplica();
-    try { history.replaceState(null, "", "#" + alvo.id); } catch (e) {}
+    if (!UNICA) try { history.replaceState(null, "", "#" + alvo.id); } catch (e) {}
   }
   stage.addEventListener("click", e => {
     if (geral) { const s = e.target.closest(".slide"); if (s) saiGeral(slides.indexOf(s)); return; }
@@ -171,7 +172,7 @@
     if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); proximo(); }
     else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); anterior(); }
     else if (k === "Home") ir(0); else if (k === "End") ir(total - 1);
-    else if (k === "o" || k === "O") geral ? saiGeral(i) : entraGeral();
+    else if ((k === "o" || k === "O") && !UNICA) geral ? saiGeral(i) : entraGeral();
     else if (k === "Escape") { if (geral) saiGeral(i); }
     else if (k === "f" || k === "F" || k === "F5") { e.preventDefault(); telaCheia(); }
     else if (k === "l" || k === "L") laser();
@@ -188,14 +189,27 @@
   $("#bAnt").onclick = anterior; $("#bProx").onclick = proximo; $("#bGeral").onclick = () => (geral ? saiGeral(i) : entraGeral());
   $("#bTela").onclick = telaCheia; $("#bLaser").onclick = laser;
   $("#ctrl").addEventListener("click", e => e.stopPropagation());
+  const avisa = t => { const a = $("#aviso"); a.hidden = false; a.textContent = t; a.style.opacity = 1; clearTimeout(a._t); a._t = setTimeout(() => { a.style.opacity = 0; }, 3500); };
+  $("#bLink") && ($("#bLink").onclick = async () => {
+    const slug = (location.pathname.match(/\/slide\/([a-z0-9-]+)/) || [])[1], id = slides[i].id;
+    try { const r = await fetch("/api/slides/share", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ slug, id }) }), j = await r.json();
+      if (!r.ok) throw new Error(j.error || "erro"); const url = location.origin + j.url;
+      try { await navigator.clipboard.writeText(url); avisa("Link só desta página copiado: " + (slides[i].dataset.nome || id)); } catch (e) { prompt("Copie o link só desta página:", url); }
+    } catch (e) { avisa("Não deu para gerar o link: " + e.message); } });
   let tq; function acorda() { deck.classList.remove("quieto"); clearTimeout(tq); tq = setTimeout(() => deck.classList.add("quieto"), 2600); }
   setTimeout(() => { const a = $("#aviso"); a.style.opacity = 0; setTimeout(() => (a.hidden = true), 700); }, 6000);
   try { navigator.wakeLock?.request("screen").catch(() => {}); } catch (e) {}
 
   /* inicia depois que os scripts do próprio slide registrarem os ganchos */
   const inicia = () => {
-    const n0 = slides.findIndex(s => s.id === decodeURIComponent(location.hash.slice(1)));
-    if (n0 > 0) { slides[0].hidden = true; i = n0; slides[i].hidden = false; }
+    if (UNICA) {
+      const alvo = slides.find(s => s.id === UNICA) || slides[0];
+      slides.forEach(s => { if (s !== alvo) s.parentNode.removeChild(s); }); slides.splice(0, slides.length, alvo);
+      total = 1; i = 0; alvo.hidden = false; $("#hudT").textContent = pad(1); $("#aviso").hidden = true;
+    } else {
+      const n0 = slides.findIndex(s => s.id === decodeURIComponent(location.hash.slice(1)));
+      if (n0 > 0) { slides[0].hidden = true; i = n0; slides[i].hidden = false; }
+    }
     entra(slides[i]); aplica(); acorda(); body.classList.add("pronto");
   };
   document.readyState === "complete" ? setTimeout(inicia) : addEventListener("load", inicia);

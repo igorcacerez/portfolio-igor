@@ -38,7 +38,7 @@
       <button id="bAnt" title="Anterior (←)">‹</button><span id="cont">1 / 1</span><button id="bProx" title="Próximo (→)">›</button>
       <i></i><button id="bGeral" title="Visão geral (O)">▦</button><button id="bLaser" title="Laser (L)">●</button><button id="bTela" title="Tela cheia (F)">⛶</button>${window.DECK_ADMIN ? '<button id="bLink" title="Copiar link só desta página para os alunos">⧉</button>' : ''}
     </nav>
-    <div class="aviso" id="aviso">→ avançar · O visão geral · F tela cheia · L laser</div>`);
+    <div class="aviso" id="aviso">→ avançar · O visão geral · F tela cheia · L laser · G placar · R roleta · T tempo · V votação</div>`);
 
   function ajusta() { const r = deck.getBoundingClientRect(); stage.style.setProperty("--k", Math.min(r.width / W, r.height / H)); }
   addEventListener("resize", ajusta); ajusta();
@@ -213,4 +213,86 @@
     entra(slides[i]); aplica(); acorda(); body.classList.add("pronto");
   };
   document.readyState === "complete" ? setTimeout(inicia) : addEventListener("load", inicia);
+})();
+
+/* ===== dinâmicas de sala: placar (G), roleta (R), cronômetro (T), votação (V), ajuda (?) ===== */
+(() => {
+  const D = document, deck = D.getElementById('deck'); if (!deck || D.querySelector('.tb-dock')) return;
+  const $ = (s, r = D) => r.querySelector(s), $$ = (s, r = D) => [...r.querySelectorAll(s)];
+  /* ---------- som ---------- */
+  let ac; const bip = (f = 880, d = .12, v = .2, tipo = 'square') => { try { ac = ac || new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch (e) {} };
+
+  /* ---------- janelas ---------- */
+  const ic = { placar: '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>', roleta: '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 4"/>', timer: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>', voto: '<path d="M7 11V5a2 2 0 0 1 4 0v5M11 10V4a2 2 0 0 1 4 0v6M15 10V6a2 2 0 0 1 4 0v8a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3l-3-5a2 2 0 0 1 3-2l2 2"/>', ajuda: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.7M12 17h.01"/>' };
+  const dock = D.createElement('div'); dock.className = 'tb-dock';
+  [['placar', 'G'], ['roleta', 'R'], ['timer', 'T'], ['voto', 'V'], ['ajuda', '?']].forEach(([k, t]) => { const b = D.createElement('button'); b.title = k + ' (' + t + ')'; b.innerHTML = `<svg viewBox="0 0 24 24">${ic[k]}</svg><span>${t}</span>`; b.onclick = e => { e.stopPropagation(); abre(k); }; dock.append(b); });
+  deck.append(dock);
+  const ovs = {}; let aberta = null;
+  const janela = (k, html) => { const o = D.createElement('div'); o.className = 'tb-ov'; o.innerHTML = `<button class="tb-x">×</button><div class="tb-in">${html}</div>`; o.addEventListener('click', e => e.stopPropagation()); o.addEventListener('pointerdown', e => e.stopPropagation()); o.addEventListener('pointerup', e => e.stopPropagation()); $('.tb-x', o).onclick = fecha; deck.append(o); ovs[k] = o; return o; };
+  function abre(k) { if (aberta === k) return fecha(); fecha(); aberta = k; ovs[k].classList.add('on'); ini[k]?.(); }
+  function fecha() { if (!aberta) return; ovs[aberta].classList.remove('on'); fim[aberta]?.(); aberta = null; }
+  const ini = {}, fim = {};
+
+  /* placar das equipes (fica salvo entre aulas) */
+  const CORES = ['#E8400C', '#0A8A94', '#2B2F38', '#C26A00', '#7A3FA0', '#1F8A6F'];
+  const P = JSON.parse(localStorage.getItem('tb-placar') || 'null') || { n: 4, t: CORES.map((c, i) => ({ nome: 'Equipe ' + 'ABCDEF'[i], pt: 0 })) };
+  const salva = () => localStorage.setItem('tb-placar', JSON.stringify(P));
+  const oP = janela('placar', `<h2 class="tb-ttl">Placar das equipes</h2><p class="tb-sub">teclas 1 a 6 dão ponto · shift + número tira</p><div class="tb-times"></div><div class="tb-btns"><button data-a="menos">− equipe</button><button data-a="mais">+ equipe</button><button data-a="zera">zerar</button></div>`);
+  function desenhaP() {
+    const mx = Math.max(...P.t.slice(0, P.n).map(t => t.pt));
+    $('.tb-times', oP).innerHTML = P.t.slice(0, P.n).map((t, i) => `<div class="tb-t${t.pt && t.pt === mx ? ' lider' : ''}" style="--c:${CORES[i]}"><kbd>${i + 1}</kbd><input value="${t.nome}" data-i="${i}"><div class="tb-pt" id="tbpt${i}">${t.pt}</div><div class="ab"><button data-m="${i}">−</button><button class="mais" data-p="${i}">+</button></div></div>`).join('');
+  }
+  const ponto = (i, d) => { if (i >= P.n) return; P.t[i].pt = Math.max(0, P.t[i].pt + d); salva(); desenhaP(); const e = $('#tbpt' + i, oP); e.classList.add('bump'); d > 0 ? (bip(660, .08), setTimeout(() => bip(990, .15), 90)) : bip(220, .2); };
+  oP.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.p) ponto(+b.dataset.p, 1); else if (b.dataset.m) ponto(+b.dataset.m, -1);
+    else if (b.dataset.a === 'mais') { P.n = Math.min(6, P.n + 1); salva(); desenhaP(); } else if (b.dataset.a === 'menos') { P.n = Math.max(2, P.n - 1); salva(); desenhaP(); }
+    else if (b.dataset.a === 'zera' && confirm('Zerar o placar?')) { P.t.forEach(t => t.pt = 0); salva(); desenhaP(); } });
+  oP.addEventListener('input', e => { if (e.target.dataset.i) { P.t[+e.target.dataset.i].nome = e.target.value; salva(); } });
+  ini.placar = desenhaP;
+
+  /* roleta da chamada */
+  const R = JSON.parse(localStorage.getItem('tb-roleta') || 'null') || { max: 30, ja: [] };
+  const FR = ['Sua vez.', 'Microfone é seu.', 'Responde aí, sem pedir ajuda.', 'Fala alto pra sala ouvir.', 'Valendo ponto pra equipe.', 'Sem "não sei": chuta e explica.', 'Defende a resposta.'];
+  const oR = janela('roleta', `<p class="tb-sub">sorteio da chamada</p><div class="tb-num">?</div><p class="tb-frase"></p><div class="tb-btns"><button class="p" data-a="gira">Sortear (espaço)</button><button data-a="zera">recomeçar</button></div><div class="tb-cfg">Números de 1 a <input type="number" min="2" max="60" value="${R.max}"></div><p class="tb-ja"></p>`);
+  const jaTx = () => $('.tb-ja', oR).textContent = R.ja.length ? 'Já foram: ' + R.ja.join(', ') : '';
+  let girando = false;
+  function gira() { if (girando) return; const livres = Array.from({ length: R.max }, (_, i) => i + 1).filter(n => !R.ja.includes(n)); if (!livres.length) { R.ja = []; return gira(); }
+    girando = true; const alvo = livres[Math.floor(Math.random() * livres.length)], el = $('.tb-num', oR); $('.tb-frase', oR).textContent = ''; el.classList.add('gira'); let t = 30, k = 0;
+    (function passo() { el.textContent = 1 + Math.floor(Math.random() * R.max); bip(300 + k * 18, .04, .12); k++; t *= 1.12; if (t < 420) setTimeout(passo, t); else { el.textContent = alvo; el.classList.remove('gira'); el.classList.remove('cai'); void el.offsetWidth; el.classList.add('cai'); bip(523, .12); setTimeout(() => bip(784, .3), 120); $('.tb-frase', oR).textContent = 'Nº ' + alvo + ' · ' + FR[Math.floor(Math.random() * FR.length)]; R.ja.push(alvo); localStorage.setItem('tb-roleta', JSON.stringify(R)); jaTx(); girando = false; } })(); }
+  oR.addEventListener('click', e => { const a = e.target.closest('button')?.dataset.a; if (a === 'gira') gira(); if (a === 'zera') { R.ja = []; localStorage.setItem('tb-roleta', JSON.stringify(R)); jaTx(); } });
+  $('input', oR).addEventListener('change', e => { R.max = Math.max(2, Math.min(60, +e.target.value || 30)); R.ja = R.ja.filter(n => n <= R.max); localStorage.setItem('tb-roleta', JSON.stringify(R)); jaTx(); });
+  ini.roleta = jaTx;
+
+  /* cronômetro relâmpago */
+  const C = 2 * Math.PI * 230;
+  const oT = janela('timer', `<div class="tb-relogio"><svg viewBox="0 0 520 520"><circle class="fundo" cx="260" cy="260" r="230"/><circle class="arco" cx="260" cy="260" r="230" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><div class="tx">1:00</div></div><div class="tb-btns"><button data-s="30">30s</button><button class="p" data-s="60">1 min</button><button data-s="120">2 min</button><button data-s="300">5 min</button><button data-s="600">10 min</button><button data-a="pausa">pausar</button></div>`);
+  let tTot = 60, tRest = 60, tId = null;
+  const mm = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  const tDes = () => { $('.tx', oT).textContent = mm(tRest); $('.arco', oT).style.strokeDashoffset = C * (1 - tRest / tTot); $('.tb-relogio', oT).classList.toggle('fim5', tRest <= 5 && tRest > 0); };
+  function tVai(s) { clearInterval(tId); tTot = tRest = s; oT.classList.remove('estoura'); tDes(); tId = setInterval(() => { tRest--; tDes(); if (tRest <= 5 && tRest > 0) bip(880, .08, .15); if (tRest <= 0) { clearInterval(tId); tId = null; oT.classList.add('estoura'); [0, 250, 500, 750].forEach(d => setTimeout(() => bip(440, .22, .3, 'sawtooth'), d)); } }, 1000); }
+  oT.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.s) tVai(+b.dataset.s); if (b.dataset.a === 'pausa') { if (tId) { clearInterval(tId); tId = null; b.textContent = 'continuar'; } else if (tRest > 0) { b.textContent = 'pausar'; const r = tRest; tTot = tTot; tId = setInterval(() => { tRest--; tDes(); if (tRest <= 0) { clearInterval(tId); tId = null; oT.classList.add('estoura'); bip(440, .5, .3, 'sawtooth'); } }, 1000); } } });
+  ini.timer = () => { if (!tId) tDes(); };
+
+  /* votação de mãos: 3, 2, 1 */
+  const oV = janela('voto', `<div class="tb-cd">3</div>`);
+  let vT = [];
+  ini.voto = () => { vT.forEach(clearTimeout); const el = $('.tb-in', oV); const n = v => { el.innerHTML = `<div class="tb-cd vai">${v}</div>`; bip(600, .1); };
+    n(3); vT = [setTimeout(() => n(2), 900), setTimeout(() => n(1), 1800), setTimeout(() => { el.innerHTML = `<div class="tb-maos">MÃOS<br>PRA CIMA!</div><p class="tb-sub" style="margin-top:20px">quem ficou em cima do muro perde o ponto</p>`; bip(523, .1); setTimeout(() => bip(1046, .35), 110); }, 2700)]; };
+  fim.voto = () => vT.forEach(clearTimeout);
+
+  /* ajuda */
+  janela('ajuda', `<h2 class="tb-ttl">Dinâmicas da aula</h2><div class="tb-ajuda"><kbd>G</kbd><span>Placar das equipes (1–6 dá ponto)</span><kbd>R</kbd><span>Roleta da chamada: sorteia quem responde</span><kbd>T</kbd><span>Cronômetro relâmpago com alarme</span><kbd>V</kbd><span>Votação: 3, 2, 1, mãos pra cima</span><kbd>Esc</kbd><span>Fecha a janela</span></div>`);
+
+  /* teclas */
+  addEventListener('keydown', e => {
+    if (e.target.closest?.('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key.toLowerCase(), mapa = { g: 'placar', r: 'roleta', t: 'timer', v: 'voto', '?': 'ajuda' };
+    if (mapa[k]) { e.stopImmediatePropagation(); e.preventDefault(); abre(mapa[k]); return; }
+    if (!aberta) return;
+    if (k === 'escape') { e.stopImmediatePropagation(); fecha(); return; }
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (aberta === 'placar' && /^[1-6]$/.test(e.code.replace('Digit', ''))) ponto(+e.code.replace('Digit', '') - 1, e.shiftKey ? -1 : 1);
+    if (aberta === 'roleta' && (k === ' ' || k === 'enter' || k === 'arrowright' || k === 'pagedown')) gira();
+    if (aberta === 'voto' && (k === ' ' || k === 'arrowright' || k === 'pagedown')) ini.voto();
+  }, true);
 })();

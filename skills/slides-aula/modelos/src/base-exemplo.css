@@ -1,0 +1,82 @@
+/* ===== Identidade da aula 04 · "CAMARIM" =====
+   Espelho de camarim com lâmpadas, arara de cabides, etiquetas de roupa penduradas por barbante, paleta de maquiagem,
+   fita métrica. HTML = a pessoa; CSS = figurino, cabelo e maquiagem. Fundo papel claro.
+   ATENÇÃO: o motor já tem classes .cod, .tt, .sub, .nb… Nunca crie classe global com nome genérico: prefixe pelo id do slide. */
+:root {
+  --acento: #D6246E;      /* magenta camarim (destaques, títulos em <em>) */
+  --acento2: #FCE1EC;
+  --azul: #2449D8;        /* tags HTML no código */
+  --lamp: #FFD35A;        /* lâmpada acesa */
+  --madeira: #E8CFA6;     /* bancada / cabide */
+  --barbante: #9C7A4A;
+  --verm: #E0312B;        /* carimbo / erro */
+  --verde: #1E9E5A;       /* ok / funcionou */
+  --mt: #FFE14D;          /* marca-texto */
+  --ink: #161616;
+  --borda: 3px solid var(--ink);
+  --dura: 8px 8px 0 var(--ink);
+}
+.slide > h1, .slide > h2, .slide > h3, .slide > p { margin: 0; }
+mark { background: linear-gradient(transparent 52%, var(--mt) 52%); color: inherit; padding: 0 .08em; }
+
+.tt { left: 96px; top: 96px; width: 1408px; font: 400 84px/.95 var(--tit); text-transform: uppercase; color: var(--ink); }
+.tt em { font-style: normal; color: var(--acento); }
+.tt i { font-style: normal; color: var(--verm); }
+.sub { left: 96px; width: 1408px; font: 600 32px/1.25 var(--txt); color: var(--tinta2); }
+.nb { background: #fff; border: var(--borda); border-radius: 18px; box-shadow: var(--dura); }
+
+/* etiqueta de roupa pendurada: <div class="etq"><b>ESTREIA</b> texto</div> (furinho + barbante no topo) */
+.etq { position: relative; display: inline-block; padding: 30px 26px 20px; background: #fff; border: var(--borda); border-radius: 10px 10px 14px 14px;
+  box-shadow: 6px 6px 0 rgba(0,0,0,.18); font: 600 26px/1.2 var(--txt); color: var(--ink); transform-origin: 50% -60px; }
+.etq::before { content: ""; position: absolute; left: 50%; top: 10px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; border: 3px solid var(--ink); background: var(--papel); }
+.etq::after { content: ""; position: absolute; left: 50%; bottom: calc(100% - 17px); width: 3px; height: 60px; margin-left: -1.5px; background: var(--barbante); }
+.etq b { display: block; margin-bottom: 6px; font: 700 18px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--acento); }
+@keyframes balanca { 0%, 100% { rotate: -3deg; } 50% { rotate: 3deg; } }
+.balanca { animation: balanca 3.2s var(--ease) infinite; }
+
+/* moldura de espelho com lâmpadas: <div class="esp"> … </div> */
+.esp { background: #fff; border: 22px solid var(--madeira); outline: var(--borda); border-radius: 12px; box-shadow: var(--dura), inset 0 0 0 3px var(--ink);
+  background-image: radial-gradient(circle at 50% 50%, var(--lamp) 0 9px, transparent 10px); }
+.lamp { width: 26px; height: 26px; border-radius: 50%; background: #F3EBD7; border: 3px solid var(--ink); transition: background .3s, box-shadow .3s; }
+.lamp.on { background: var(--lamp); box-shadow: 0 0 18px 6px rgba(255,211,90,.7); }
+
+/* código grande: <pre class="k-cod">
+   HTML: .k-tg (tag, azul) .k-at (atributo, magenta) .k-vl (valor, verde) .k-ct (conteúdo) .k-cm (comentário) .k-en (entidade)
+   CSS:  .k-sl (seletor, laranja) .k-pr (propriedade, azul) .k-va (valor, verde) .k-ch (chaves, ; e :) */
+.k-cod { margin: 0; font: 600 36px/1.45 var(--mono); color: var(--ink); white-space: pre; letter-spacing: 0; text-transform: none; tab-size: 4; -moz-tab-size: 4; }
+.k-cod .k-tg { color: var(--azul); } .k-cod .k-at { color: #B5179E; } .k-cod .k-vl { color: var(--verde); } .k-cod .k-ct { color: var(--ink); }
+.k-cod .k-cm { color: #8A8A84; font-style: italic; } .k-cod .k-en { color: #B5179E; font-weight: 800; }
+.k-cod .k-sl { color: #C24E00; } .k-cod .k-pr { color: var(--azul); } .k-cod .k-va { color: var(--verde); } .k-cod .k-ch { color: var(--ink); font-weight: 800; }
+
+/* carimbo */
+.k-carimbo { display: inline-block; padding: 12px 22px; border: 5px solid var(--verm); color: var(--verm); font: 400 44px/1 var(--tit); letter-spacing: .06em; text-transform: uppercase; rotate: -8deg; mix-blend-mode: multiply; }
+.k-carimbo.ok { border-color: var(--verde); color: var(--verde); }
+
+/* mocks: DEV CODE (claro, acento vermelho #D7141D; menus só Arquivo e Terminal) e navegador */
+.dc { background: #fff; border: var(--borda); border-radius: 14px; box-shadow: var(--dura); overflow: hidden; font-family: "Segoe UI", var(--txt); }
+.dc-top { height: 44px; display: flex; align-items: center; gap: 22px; padding: 0 18px; background: #F8F8F8; border-bottom: 1px solid #E5E5E5; font-size: 18px; color: #6b6b6b; }
+.dc-top::before { content: ""; width: 24px; height: 24px; border-radius: 6px; background: #D7141D; }
+.dc-tab { height: 42px; display: flex; align-items: center; padding: 0 18px; background: #fff; border-bottom: 1px solid #E5E5E5; font: 600 18px/1 var(--mono); color: #333; }
+.dc-ed { padding: 18px 24px; font: 500 26px/1.5 var(--mono); }
+.dc-ed .k-cod { font-size: inherit; line-height: inherit; }
+.dc-status { height: 36px; display: flex; align-items: center; gap: 20px; padding: 0 16px; background: #F3F3F3; border-top: 1px solid #E5E5E5; font-size: 16px; color: #3b3b3b; }
+.nav { background: #fff; border: var(--borda); border-radius: 14px; box-shadow: var(--dura); overflow: hidden; }
+.nav-abas { height: 44px; display: flex; align-items: flex-end; gap: 6px; padding: 0 12px; background: #DEDED8; }
+.nav-aba { padding: 9px 18px; background: #fff; border-radius: 10px 10px 0 0; font: 600 17px/1 var(--txt); color: #222; max-width: 320px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nav-bar { height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: #ECECE8; border-bottom: 2px solid var(--ink); }
+.nav-bar i { width: 13px; height: 13px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+.nav-bar span { flex: 1; margin-left: 10px; padding: 6px 14px; background: #fff; border-radius: 999px; font: 500 17px/1 var(--mono); color: #555; }
+/* página "crua" (sem CSS): Times, preto, fundo branco — é assim que o navegador mostra HTML puro */
+.nav-pg { padding: 28px 34px; font-family: "Times New Roman", serif; color: #000; }
+
+.cursor { width: 40px; height: 52px; z-index: 6; filter: drop-shadow(3px 4px 0 rgba(0,0,0,.25)); }
+.ato-n { left: 80px; top: 110px; font: 400 400px/.8 var(--tit); color: var(--acento); }
+.ato-t { left: 96px; top: 520px; font: 400 140px/.9 var(--tit); text-transform: uppercase; color: var(--ink); }
+.ato-s { left: 100px; top: 700px; font: 600 32px/1.2 var(--mono); color: var(--tinta2); }
+.pg { left: 96px; top: 230px; width: 1408px; font: 400 120px/.92 var(--tit); text-transform: uppercase; color: var(--ink); text-align: center; }
+.din { right: 96px; top: 96px; display: flex; gap: 10px; align-items: center; padding: 10px 16px; background: var(--ink); color: #fff; border-radius: 999px; font: 700 18px/1 var(--mono); letter-spacing: .1em; z-index: 3; }
+.din b { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--mt); color: var(--ink); }
+.k-tt { font-family: var(--mono); font-weight: 700; text-transform: none; font-size: .9em; letter-spacing: -.02em; }
+@keyframes treme { 20%, 60% { translate: -10px 0; } 40%, 80% { translate: 10px 0; } }
+@keyframes pulsa { 50% { scale: 1.06; } }
+@keyframes clique { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }

@@ -177,7 +177,6 @@
     else if (k === "f" || k === "F" || k === "F5") { e.preventDefault(); telaCheia(); }
     else if (k === "l" || k === "L") laser();
     document.activeElement?.closest?.("#ctrl") && document.activeElement.blur();
-    acorda();
   });
   let x0 = null;
   deck.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") x0 = e.clientX; });
@@ -185,7 +184,7 @@
   function telaCheia() { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); else deck.requestFullscreen?.().catch(() => {}); }
   const lz = $("#laser");
   function laser() { lz.hidden = !lz.hidden; $("#bLaser").classList.toggle("lig", !lz.hidden); }
-  deck.addEventListener("pointermove", e => { acorda(); if (!lz.hidden) { const r = deck.getBoundingClientRect(); lz.style.left = e.clientX - r.left + "px"; lz.style.top = e.clientY - r.top + "px"; } });
+  deck.addEventListener("pointermove", e => { acorda(); bordas(e); if (!lz.hidden) { const r = deck.getBoundingClientRect(); lz.style.left = e.clientX - r.left + "px"; lz.style.top = e.clientY - r.top + "px"; } });
   $("#bAnt").onclick = anterior; $("#bProx").onclick = proximo; $("#bGeral").onclick = () => (geral ? saiGeral(i) : entraGeral());
   $("#bTela").onclick = telaCheia; $("#bLaser").onclick = laser;
   $("#ctrl").addEventListener("click", e => e.stopPropagation());
@@ -197,6 +196,14 @@
       try { await navigator.clipboard.writeText(url); avisa("Link só desta página copiado: " + (slides[i].dataset.nome || id)); } catch (e) { prompt("Copie o link só desta página:", url); }
     } catch (e) { avisa("Não deu para gerar o link: " + e.message); } });
   let tq; function acorda() { deck.classList.remove("quieto"); clearTimeout(tq); tq = setTimeout(() => deck.classList.add("quieto"), 2600); }
+  /* controles estilo Canva: só aparecem com o mouse na borda de baixo (barra) ou na direita (dinâmicas) */
+  let tb; function bordas(e) {
+    const r = deck.getBoundingClientRect(), dentro = el => el && el.contains(e.target);
+    const baixo = e.clientY > r.bottom - 120 || dentro($("#ctrl")), dir = e.clientX > r.right - 120 || dentro(document.querySelector(".tb-dock"));
+    deck.classList.toggle("v-ctrl", baixo); deck.classList.toggle("v-dock", dir);
+  }
+  deck.addEventListener("pointerleave", () => deck.classList.remove("v-ctrl", "v-dock"));
+  deck.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; deck.classList.add("v-ctrl", "v-dock"); clearTimeout(tb); tb = setTimeout(() => deck.classList.remove("v-ctrl", "v-dock"), 3500); });
   setTimeout(() => { const a = $("#aviso"); a.style.opacity = 0; setTimeout(() => (a.hidden = true), 700); }, 6000);
   try { navigator.wakeLock?.request("screen").catch(() => {}); } catch (e) {}
 

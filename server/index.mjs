@@ -101,7 +101,7 @@ function checkPassword(pass) {
 }
 const sign = v => crypto.createHmac('sha256', SECRET).update(v).digest('base64url')
 // link de página única: só abre aquele slide, mesmo com o material oculto
-const DECK_V = 3
+const DECK_V = 4
 const shareTok = (slug, id) => sign(`unica:${slug}:${id}`).slice(0, 16)
 const comDeck = html => html.replace(/(\/deck\/deck\.(?:js|css))\?v=\d+/g, `$1?v=${DECK_V}`)
 function makeToken() { const exp = Date.now() + 1000 * 60 * 60 * 24 * 14; const v = `${ADMIN_USER}.${exp}`; return `${v}.${sign(v)}` }
